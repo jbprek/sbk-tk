@@ -30,7 +30,12 @@ spring:
     bootstrap-servers: localhost:9092
     topic: birth.register
     producer:
-      transaction-id-prefix: tx-producer-
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      transaction-id-prefix: tx-birth-producer-
+      properties:
+        enable.idempotence: true
+        acks: all
 
 management:
   endpoints:

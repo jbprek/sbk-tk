@@ -3,7 +3,6 @@ package foo.kafka.tx.producer;
 import foo.kafka.tx.producer.persistence.Birth;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringSerializer;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -26,6 +25,8 @@ public class KafkaConfig {
     @Value("${spring.kafka.bootstrap-servers}")
     private String bootstrapServers;
 
+    @Value("${spring.kafka.producer.transaction-id-prefix}")
+    private String transactionIdPrefix;
 
     @Bean
     public ProducerFactory<String, Birth> birthProducerFactory() {
@@ -33,16 +34,14 @@ public class KafkaConfig {
         configProps.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
         configProps.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
         configProps.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
-        configProps.put(ProducerConfig.TRANSACTIONAL_ID_CONFIG, "tx-birth-producer-");
-        configProps.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true); // Ensure idempotence
-        return new DefaultKafkaProducerFactory<>(configProps);
+        DefaultKafkaProducerFactory<String, Birth> factory = new DefaultKafkaProducerFactory<>(configProps);
+        factory.setTransactionIdPrefix(transactionIdPrefix);
+        return factory;
     }
 
     @Bean
     public KafkaTemplate<String, Birth> birthKafkaTemplate() {
-        KafkaTemplate<String, Birth> template = new KafkaTemplate<>(birthProducerFactory());
-        template.setTransactionIdPrefix("tx-birth-producer-");
-        return template;
+        return new KafkaTemplate<>(birthProducerFactory());
     }
 
     @Bean(name="kafkaTM")
@@ -52,9 +51,8 @@ public class KafkaConfig {
         return ktm;
     }
 
-    @Bean(name="dbTM")
+    @Bean(name={"dbTM", "transactionManager"})
     public PlatformTransactionManager jpaTransactionManager(EntityManagerFactory emf) {
         return new JpaTransactionManager(emf);
     }
-
 }
