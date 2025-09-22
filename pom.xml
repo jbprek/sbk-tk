@@ -15,7 +15,7 @@
 
   <modules>
     <module>sbk-tx-producer</module>
-<!--    <module>sbk-tx-consumer</module>-->
+    <module>sbk-tx-consumer</module>
   </modules>
 
 

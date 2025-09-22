@@ -3,11 +3,12 @@ create database births;
 CREATE USER 'births'@'%' IDENTIFIED BY 'births';
 GRANT ALL PRIVILEGES ON births.* TO 'births'@'%';
 
-CREATE TABLE births.births
+CREATE TABLE IF NOT EXISTS births.births
 (
-    name VARCHAR(20),
+    reg_id BIGINT NOT NULL PRIMARY KEY,
+    name VARCHAR(100),
     dob DATE,
     town VARCHAR(50),
-    PRIMARY KEY (name, dob)
+    UNIQUE KEY unique_name_dob (name, dob, town)
 
 ) ENGINE = InnoDB;
