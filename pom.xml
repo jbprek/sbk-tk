@@ -16,6 +16,7 @@
   <modules>
     <module>sbk-tx-producer</module>
     <module>sbk-tx-consumer</module>
+    <module>sbk-scloud-tx-consumer</module>
   </modules>
 
 
