@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Bean;
 import java.util.function.Consumer;
 
 import foo.kafka.tx.consumer.event.BirthEvent;
+import foo.kafka.tx.consumer.service.Processor;
 
 @SpringBootApplication
 public class SbkCloudTxConsumerApplication {
@@ -16,10 +17,8 @@ public class SbkCloudTxConsumerApplication {
     }
 
     @Bean
-    public Consumer<BirthEvent> processBirthEvent() {
-        return event -> {
-            System.out.println("Received BirthEvent: " + event);
-        };
+    public Consumer<BirthEvent> processBirthEvent(Processor processor) {
+        return processor::process;
     }
 
 }

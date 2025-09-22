@@ -2,7 +2,7 @@ server:
   port: 8081
 spring:
   application:
-    name: sbk-tx-producer
+    name: sbk-scloud-tx-consumer
 
   datasource:
     url: jdbc:mysql://localhost:3306/birth_analytics_db
@@ -28,29 +28,43 @@ spring:
         dialect: org.hibernate.dialect.MySQLDialect
     open-in-view: false
 
-  kafka:
-    bootstrap-servers: localhost:9092
-    topic: birth.register
-    consumer:
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
-      group-id: birth-analytics-group
-      auto-offset-reset: earliest
-      enable-auto-commit: false
-      properties:
-        isolation.level: read_committed
-
   cloud:
     stream:
       bindings:
         processBirthEvent-in-0:
           destination: birth.register
           group: birth-analytics-group
+          consumer:
+            use-native-decoding: true
+#        logInput-in-0:
+#          destination: birth.register
+#          group: test-group
+#          consumer:
+#            use-native-decoding: true
       kafka:
+        bindings:
+          processBirthEvent-in-0:
+            consumer:
+              configuration:
+                value.deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+                spring.json.trusted.packages: "*"
+                spring.json.value.default.type: foo.kafka.tx.consumer.event.BirthEvent
+                spring.json.use.type.headers: false
+                startOffset: earliest
+#          logInput-in-0:
+#            consumer:
+#              configuration:
+#                value.deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+#                spring.json.trusted.packages: "*"
+#                spring.json.value.default.type: foo.kafka.tx.consumer.event.BirthEvent
+#                spring.json.use.type.headers: false
+#                startOffset: earliest
         binder:
           brokers: localhost:9092
-          configuration:
-            isolation.level: read_committed
+#          configuration:
+#            isolation.level: read_committed
+#          transaction:
+#            transaction-id-prefix: sbk-tx-consumer-
 
 management:
   endpoints:
@@ -67,4 +81,6 @@ logging:
     org.springframework.transaction: TRACE
     org.springframework.kafka.transaction: DEBUG
     org.springframework.orm.jpa.JpaTransactionManager: DEBUG
+    org.springframework.cloud.stream: DEBUG
+    org.springframework.messaging: DEBUG
     root: INFO

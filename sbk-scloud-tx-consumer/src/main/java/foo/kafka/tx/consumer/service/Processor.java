@@ -4,7 +4,6 @@ import foo.kafka.tx.consumer.event.BirthEvent;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,9 +17,8 @@ public class Processor {
     private final EntityManager entityManager;
     private final EventMapper eventMapper;
 
-    @Transactional(transactionManager = "dbTM", propagation = Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
-    @KafkaListener(id = "${spring.kafka.consumer.group-id}", topics = "${spring.kafka.topic}")
-    public void listen(BirthEvent event) {
+    @Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
+    public void process(BirthEvent event) {
         log.debug("[TX] Starting transaction for event: {}", event);
         var entity = eventMapper.eventToEntity(event);
         entityManager.persist(entity);
