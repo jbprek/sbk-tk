@@ -1,7 +1,9 @@
 package foo.kafka.tx.producer.persistence;
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
@@ -10,19 +12,18 @@ import java.time.LocalDate;
 
 @Getter
 @Setter
-@IdClass(BirthId.class)
 @Entity
 @Table(name = "births")
 public class Birth {
     @Id
-    @Size(max = 20)
-    @NotNull
-    @Column(name = "name", nullable = false, length = 20)
+    @Column(name = "reg_id", nullable = false)
+    private Long id;
+
+    @Size(max = 100)
+    @Column(name = "name", length = 100)
     private String name;
 
-    @Id
-    @NotNull
-    @Column(name = "dob", nullable = false)
+    @Column(name = "dob")
     private LocalDate dob;
 
     @Size(max = 50)
