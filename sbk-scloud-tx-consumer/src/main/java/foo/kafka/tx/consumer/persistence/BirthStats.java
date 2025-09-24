@@ -18,7 +18,7 @@ import java.time.LocalDate;
 @Table(name = "birth_stats")
 public class BirthStats {
     @Id
-    @Column(name = "regId", nullable = false)
+    @Column(name = "reg_id", nullable = false)
     private Long id;
 
     @Column(name = "dob")

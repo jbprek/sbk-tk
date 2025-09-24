@@ -33,7 +33,7 @@ spring:
       bindings:
         processBirthEvent-in-0:
           destination: birth.register
-          group: birth-analytics-group
+          group: birth-analytics-group-2
           consumer:
             use-native-decoding: true
 
